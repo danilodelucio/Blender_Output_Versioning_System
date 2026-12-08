@@ -9,49 +9,75 @@ import bpy
 from . import ops, ui
 
 
+_CHECK_MODES = [
+    ("AUTO", "Automatic",
+     "Check the disk when a path is shown and after the events below (renders, path edits, file loads)"),
+    ("ON_REQUEST", "On Request",
+     "Check the disk only when you click Version Up / Down or Refresh"),
+    ("OFF", "Off",
+     "Never check the disk: no warnings, no latest version, no node colours (Ctrl+click still looks)"),
+]
+
+
+def _bool(name, description, default=True, update=None):
+    return bpy.props.BoolProperty(name=name, description=description, default=default, update=update)
+
+
+def _color(name, default):
+    return bpy.props.FloatVectorProperty(
+        name=name, subtype="COLOR", size=3, min=0.0, max=1.0, default=default, update=ui.on_tint_pref,
+    )
+
+
 class OVS_Preferences(bpy.types.AddonPreferences):
     bl_idname = __package__
 
-    use_node_tint: bpy.props.BoolProperty(
-        name="Already on disk",
-        description="Colour File Output nodes whose version already exists on disk",
-        default=True,
-        update=ui.on_tint_pref,
+    check_mode: bpy.props.EnumProperty(
+        name="Disk Checks", items=_CHECK_MODES, default="AUTO", update=ui.on_check_pref,
     )
-    tint_color: bpy.props.FloatVectorProperty(
-        name="Tint Color",
-        subtype="COLOR",
-        size=3,
-        min=0.0,
-        max=1.0,
-        default=(0.45, 0.16, 0.16),
-        update=ui.on_tint_pref,
+    recheck_on_view: _bool(
+        "While the panel is on screen",
+        "Read the shown path again when its panel redraws, at most every 2 seconds. Catches files written "
+        "by anything else (Viewport Render, a farm); costs nothing while the panel is hidden",
+        update=ui.on_check_pref,
     )
-    use_free_tint: bpy.props.BoolProperty(
-        name="Available",
-        description="Colour File Output nodes whose version has nothing on disk yet",
-        default=True,
-        update=ui.on_tint_pref,
-    )
-    free_color: bpy.props.FloatVectorProperty(
-        name="Available Color",
-        subtype="COLOR",
-        size=3,
-        min=0.0,
-        max=1.0,
-        default=(0.16, 0.36, 0.2),
-        update=ui.on_tint_pref,
-    )
+    on_render: _bool("After a render", "Check again when a render finishes or is cancelled", update=ui.on_check_pref)
+    on_edit: _bool("After editing a path", "Check again when you change a directory, file name or output path",
+                   update=ui.on_check_pref)
+    on_load: _bool("After opening a file", "Check when a .blend is opened", update=ui.on_check_pref)
+
+    use_node_tint: _bool("Already on disk", "Colour File Output nodes whose version already exists on disk",
+                         update=ui.on_tint_pref)
+    tint_color: _color("Already on Disk Color", (0.45, 0.16, 0.16))
+    use_free_tint: _bool("Available", "Colour File Output nodes whose version has nothing on disk yet",
+                         update=ui.on_tint_pref)
+    free_color: _color("Available Color", (0.16, 0.36, 0.2))
 
     def draw(self, _context):
         layout = self.layout
-        layout.use_property_split = True
-        layout.use_property_decorate = False
-        col = layout.column(heading="Tint File Output Nodes")
+        auto = self.check_mode == "AUTO"
+
+        box = layout.box()
+        box.label(text="Disk Checks", icon="FILE_FOLDER")
+        box.row().prop(self, "check_mode", expand=True)
+        col = box.column(align=True)
+        col.active = auto
+        col.label(text="Automatic checks:")
+        for name in ("recheck_on_view", "on_render", "on_edit", "on_load"):
+            col.prop(self, name)
+        note = box.column(align=True)
+        note.active = False
+        note.label(text="Clicking Version Up / Down or Refresh always checks (unless Off).")
+        note.label(text="Nothing runs in the background or on the farm (command line renders).")
+
+        box = layout.box()
+        box.label(text="File Output Node Colours", icon="COLOR")
+        col = box.column(align=True)
+        col.active = self.check_mode != "OFF"
         for use, color in (("use_node_tint", "tint_color"), ("use_free_tint", "free_color")):
-            row = col.row(align=True)
-            row.prop(self, use)
-            sub = row.row()
+            split = col.split(factor=0.4)
+            split.prop(self, use)
+            sub = split.row()
             sub.active = getattr(self, use)
             sub.prop(self, color, text="")
 

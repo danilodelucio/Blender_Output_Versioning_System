@@ -31,6 +31,12 @@ def _refresh():
     ui.refresh()
 
 
+def _use_disk():
+    from . import ui
+    p = ui.prefs()
+    return p is None or p.check_mode != "OFF"
+
+
 class _VersionStep:
     direction: bpy.props.EnumProperty(items=_DIRECTIONS, options={"SKIP_SAVE"})
     jump: bpy.props.BoolProperty(
@@ -74,7 +80,7 @@ class OVS_OT_version_nodes(_VersionStep, bpy.types.Operator):
         mode = _mode(self.direction, self.jump)
         changed, skipped = [], []
         for node in self._nodes(context):
-            old, new = core.step(core.node_layout(node, context.scene), mode)
+            old, new = core.step(core.node_layout(node, context.scene), mode, _use_disk())
             if old is None:
                 skipped.append("%s (%s)" % (node.name, new))
             else:
@@ -99,7 +105,7 @@ class OVS_OT_version_output(_VersionStep, bpy.types.Operator):
         return context.scene is not None
 
     def execute(self, context):
-        old, new = core.step(core.output_layout(context.scene), _mode(self.direction, self.jump))
+        old, new = core.step(core.output_layout(context.scene), _mode(self.direction, self.jump), _use_disk())
         if old is None:
             self.report({"WARNING"}, "Output path unchanged: " + new)
             return {"CANCELLED"}

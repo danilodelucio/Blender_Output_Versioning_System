@@ -9,7 +9,8 @@
 <br>✅ **Ctrl+click** to jump: Version Up → the next free version, Version Down → the latest version on disk;
 <br>✅ **Several File Output nodes at once**, each one from its own version (one on v005, another on v010...);
 <br>✅ File Output nodes turn **red** when their version is already on disk and **green** when it's available (colours and on/off in the add-on preferences);
-<br>✅ **No background polling**: the disk is checked only when something changes (a version step, a finished render, a path edit, the Refresh button).
+<br>✅ **Render Image / Render Animation** buttons right under the version buttons;
+<br>✅ **No background polling**, and you choose how (or whether) the disk is checked.
 <br>✅ Free and open source, for personal **and commercial** work.
 
 # 🔢 Version patterns
@@ -27,6 +28,15 @@ A version is a `v` (or `V`) followed by digits, not glued to a letter or digit b
 
 # 💾 "Already exists on disk"
 Blender adds frame numbers, pass names and the extension to the path, so a version counts as **on disk** when its folder has a file whose name starts with the path's file name. Relative paths (`//`) need the .blend to be saved first. Files written by something outside this Blender (a farm, a copy) show up after the box's **Refresh** button.
+
+# ⚙️ Disk checks (add-on preferences)
+| Mode | When the disk is read |
+|---|---|
+| **Automatic** (default) | when a path is shown, and after the events you keep on: **while the panel is on screen** (the shown path again, at most every 2 s, only while its panel redraws: catches Viewport Render / farm files), **after a render** (finished or cancelled), **after editing a path**, **after opening a file** |
+| **On Request** | only when you click **Version Up / Down** or **Refresh** |
+| **Off** | never: no warning, no latest version, no node colours; the buttons still step the version (Ctrl+click still looks at the disk, since that's what it's for) |
+
+There is **no timer and nothing running in the background**: each automatic check is a Blender event (render handler, property-change message) that is only hooked up while its option is on. Command line / farm renders don't load any of it.
 
 # 🧩 Blender compatibility
 Blender **5.0+** (the File Output node's Directory / File Name fields and path templates are from 5.0).

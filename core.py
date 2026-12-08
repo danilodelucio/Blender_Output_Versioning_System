@@ -5,6 +5,7 @@
 
 import os
 import re
+import time
 
 import bpy
 
@@ -18,9 +19,9 @@ _TOKEN = re.compile(r"(?<![A-Za-z0-9])([vV])(\d+)")
 # "shot_v003" + "0001" -> "shot_v0030001.exr".
 _FRAME_DIGITS = 4
 
-# Statuses by path: filled the first time a path is drawn, emptied only by
-# events (version step, render done, path edited, file loaded, Refresh), so
-# nothing reads the disk in the background.
+# Statuses by path, with the time they were read: filled when a path is first
+# drawn, emptied by events (version step, render done, path edited, file loaded,
+# Refresh), so nothing reads the disk in the background.
 _cache = {}
 
 
@@ -320,15 +321,28 @@ def scan(layout):
     return Status("OK", layout.current, exists, latest, label), list(raws.values())
 
 
-def status(layout):
-    """scan() behind the cache: panels redraw often."""
-    key = (tuple(layout.texts), _resolved_key(layout))
-    result = _cache.get(key)
-    if result is None:
-        result = scan(layout)[0]
-        if len(_cache) > 256:
-            _cache.clear()
-        _cache[key] = result
+def _key(layout):
+    return (tuple(layout.texts), _resolved_key(layout))
+
+
+def cached(layout):
+    """The cached status, or None: never reads the disk."""
+    hit = _cache.get(_key(layout))
+    return hit[1] if hit else None
+
+
+def status(layout, max_age=None):
+    """scan() behind the cache (panels redraw often). max_age: seconds after
+    which a cached status is read again; None = until the next event."""
+    key = _key(layout)
+    now = time.monotonic()
+    hit = _cache.get(key)
+    if hit and (max_age is None or now - hit[0] < max_age):
+        return hit[1]
+    result = scan(layout)[0]
+    if len(_cache) > 256:
+        _cache.clear()
+    _cache[key] = (now, result)
     return result
 
 
@@ -344,15 +358,19 @@ def clear_cache():
 
 # --- Stepping ---------------------------------------------------------------
 
-def step(layout, mode):
+def step(layout, mode, use_disk=True):
     """Move a layout to another version.
     mode: 'UP' (+1), 'DOWN' (-1, not below 0), 'NEXT_FREE' (latest on disk + 1)
     or 'LATEST' (the latest version on disk).
+    use_disk=False (disk checks off): plain up/down without reading the disk.
     Returns (old label, new label), or (None, reason) when nothing changed."""
     if not layout.tokens:
         return None, "no version in the path"
     current = layout.current
-    st, raws = scan(layout)
+    if use_disk or mode in ("NEXT_FREE", "LATEST"):
+        st, raws = scan(layout)
+    else:
+        st, raws = Status("OK", current), []
     if mode == "UP":
         number = current + 1
     elif mode == "DOWN":

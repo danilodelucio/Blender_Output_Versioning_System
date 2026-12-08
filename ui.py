@@ -1,9 +1,10 @@
 # Output Versioning System - the box with labels and buttons (end of the File
 # Output node's Properties panel and of the Output panel) and the node tint.
 #
-# No timer and no polling: the disk is read only when a path is first drawn
-# and after an event (version step, render finished or cancelled, a path edited
-# in the UI, file loaded, the Refresh button).
+# No timer and no polling. With Disk checks on Automatic the disk is read when a
+# path is drawn (again at most every 2 s while its panel redraws) and after an
+# event (version step, render finished or cancelled, a path edited in the UI,
+# file loaded, the Refresh button); each automatic event can be turned off.
 # Author: Danilo de Lucio (danilodelucio.com)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -24,50 +25,82 @@ def prefs():
 
 # --- Panels -----------------------------------------------------------------
 
-def _draw_box(layout, layout_data, st, operator, buttons_enabled=True):
+RECHECK_SECONDS = 2.0
+
+
+def _panel_status(layout_data):
+    """The status to draw, following the Disk checks preference. None = not
+    checked (On request mode, before Refresh)."""
+    p = prefs()
+    mode = p.check_mode if p else "AUTO"
+    if mode == "OFF":
+        return None
+    if mode == "ON_REQUEST":
+        return core.cached(layout_data)
+    before = core.cached(layout_data)
+    st = core.status(layout_data, RECHECK_SECONDS if p is None or p.recheck_on_view else None)
+    if before is not None and (before.exists, before.latest) != (st.exists, st.latest):
+        refresh_soon()  # something else wrote files (a playblast, a farm): re-tint
+    return st
+
+
+def _draw_box(layout, layout_data, operator, buttons_enabled=True):
+    p = prefs()
+    mode = p.check_mode if p else "AUTO"
+    st = _panel_status(layout_data)
+
     box = layout.box()  # dark box: easy to spot, apart from the path fields
     col = box.column(align=True)
     head = col.row()
     head.label(text="Output Versioning System", icon="OUTPUT")
-    head.operator("ovs.refresh", text="", icon="FILE_REFRESH", emboss=False)
+    if mode != "OFF":
+        head.operator("ovs.refresh", text="", icon="FILE_REFRESH", emboss=False)
 
-    if st.state == "NO_VERSION":
-        col.label(text="No version (v001, _v1, .v01...) in the path", icon="INFO")
+    info = col.box().column(align=True)  # the version labels, one shade darker
+    if not layout_data.tokens:
+        info.label(text="No version (v001, _v1, .v01...) in the path", icon="INFO")
     else:
         token = layout_data.tokens[-1]
-        row = col.row()
+        row = info.row()
         row.label(text="Version: " + token[3] + token[4])
-        if st.state == "OK":
+        if st is not None and st.state == "OK":
             row.label(text="Latest on disk: " + (st.latest_label or "none"))
-        if st.state == "UNRESOLVED":
-            col.label(text="Can't check the disk for this path", icon="INFO")
+        if mode == "OFF":
+            pass
+        elif st is None:
+            info.label(text="Not checked: press Refresh", icon="FILE_REFRESH")
+        elif st.state == "UNRESOLVED":
+            info.label(text="Can't check the disk for this path", icon="INFO")
         elif st.exists:
-            row = col.row()
+            row = info.row()
             row.alert = True
             row.label(text="This version already exists on disk", icon="ERROR")
         else:
-            col.label(text="Available: nothing on disk for this version", icon="CHECKMARK")
+            # Labels can't be green: the icon carries the colour.
+            info.label(text="Available: nothing on disk for this version", icon="STRIP_COLOR_04")
 
     col.separator()
     row = col.row(align=True)
     row.enabled = buttons_enabled
     row.operator(operator, text="Version Down", icon="TRIA_DOWN").direction = "DOWN"
     row.operator(operator, text="Version Up", icon="TRIA_UP").direction = "UP"
+    row = col.row(align=True)
+    row.operator_context = "INVOKE_DEFAULT"  # same as Render > Render Image / Animation
+    row.operator("render.render", text="Render Image", icon="RENDER_STILL").animation = False
+    row.operator("render.render", text="Render Animation", icon="RENDER_ANIMATION").animation = True
 
 
 def draw_node(self, context):
     node = context.active_node
     if node is None or node.bl_idname != FILE_OUTPUT:
         return
-    layout_data = core.node_layout(node, context.scene)
     # Enabled even without a version here: other selected nodes may have one.
-    _draw_box(self.layout, layout_data, core.status(layout_data), "ovs.version_nodes")
+    _draw_box(self.layout, core.node_layout(node, context.scene), "ovs.version_nodes")
 
 
 def draw_output(self, context):
     layout_data = core.output_layout(context.scene)
-    st = core.status(layout_data)
-    _draw_box(self.layout, layout_data, st, "ovs.version_output", st.state != "NO_VERSION")
+    _draw_box(self.layout, layout_data, "ovs.version_output", bool(layout_data.tokens))
 
 
 _PANELS = (
@@ -125,6 +158,9 @@ def refresh():
     if p is None:
         return
     for scene, node in _file_output_nodes():
+        if p.check_mode == "OFF":
+            _untint(node)
+            continue
         st = core.status(core.node_layout(node, scene))
         if st.state != "OK":
             _untint(node)
@@ -150,6 +186,11 @@ def on_tint_pref(_self, _context):
     refresh()
 
 
+def on_check_pref(_self, _context):
+    apply_events()
+    refresh()
+
+
 # --- Events -----------------------------------------------------------------
 
 def _refresh_once():
@@ -167,15 +208,27 @@ def refresh_soon():
         bpy.app.timers.register(_refresh_once, first_interval=0.1)
 
 
+def _auto(option):
+    p = prefs()
+    return p is not None and p.check_mode == "AUTO" and getattr(p, option)
+
+
 @persistent
 def _on_render_done(*_args):
-    refresh_soon()
+    if _auto("on_render"):
+        refresh_soon()
 
 
 @persistent
 def _on_load(*_args):
-    _subscribe()
-    refresh_soon()
+    apply_events()
+    if _auto("on_load"):
+        refresh_soon()
+
+
+def _on_path_edit(*_args):
+    if _auto("on_edit"):
+        refresh_soon()
 
 
 _owner = object()
@@ -184,22 +237,34 @@ _WATCHED = (
     (FILE_OUTPUT, "file_name"),
     ("RenderSettings", "filepath"),
 )
+_RENDER_HANDLERS = (bpy.app.handlers.render_complete, bpy.app.handlers.render_cancel)
 
 
-def _subscribe():
-    """Path fields edited in the UI (message bus; cleared when a file loads)."""
+def apply_events():
+    """Hook up only the events the preferences ask for, so a check that is off
+    costs nothing. The load handler always stays: it re-applies this after a
+    file load (which clears message bus subscriptions)."""
     bpy.msgbus.clear_by_owner(_owner)
-    for type_name, prop in _WATCHED:
-        bpy.msgbus.subscribe_rna(
-            key=(getattr(bpy.types, type_name), prop), owner=_owner, args=(), notify=refresh_soon,
-        )
+    for handlers in _RENDER_HANDLERS:
+        if _on_render_done in handlers:
+            handlers.remove(_on_render_done)
+    if _auto("on_render"):
+        for handlers in _RENDER_HANDLERS:
+            handlers.append(_on_render_done)
+    if _auto("on_edit"):
+        for type_name, prop in _WATCHED:
+            bpy.msgbus.subscribe_rna(
+                key=(getattr(bpy.types, type_name), prop), owner=_owner, args=(), notify=_on_path_edit,
+            )
 
 
-_HANDLERS = (
-    (bpy.app.handlers.render_complete, _on_render_done),
-    (bpy.app.handlers.render_cancel, _on_render_done),
-    (bpy.app.handlers.load_post, _on_load),
-)
+def _remove_events():
+    bpy.msgbus.clear_by_owner(_owner)
+    for handlers in _RENDER_HANDLERS:
+        if _on_render_done in handlers:
+            handlers.remove(_on_render_done)
+    if _on_load in bpy.app.handlers.load_post:
+        bpy.app.handlers.load_post.remove(_on_load)
 
 
 # --- Register ---------------------------------------------------------------
@@ -215,18 +280,14 @@ def register():
             _appended.append((panel, draw))
     if bpy.app.background:
         return  # farm / command line: no tint, no events
-    for handlers, func in _HANDLERS:
-        if func not in handlers:
-            handlers.append(func)
-    _subscribe()
+    if _on_load not in bpy.app.handlers.load_post:
+        bpy.app.handlers.load_post.append(_on_load)
+    apply_events()
     refresh_soon()
 
 
 def unregister():
-    bpy.msgbus.clear_by_owner(_owner)
-    for handlers, func in _HANDLERS:
-        if func in handlers:
-            handlers.remove(func)
+    _remove_events()
     if bpy.app.timers.is_registered(_refresh_once):
         bpy.app.timers.unregister(_refresh_once)
     try:
