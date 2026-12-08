@@ -71,12 +71,13 @@ def _draw_box(layout, layout_data, operator, buttons_enabled=True):
         token = layout_data.tokens[-1]
         version = "Version: " + token[3] + token[4]
         if st is not None and st.state == "OK":
-            # Two centred halves, each over its button (Version Down | Version Up).
-            halves = info.split(factor=0.5, align=True)
-            _centered(halves, version)
-            _centered(halves, "Latest on disk: " + (st.latest_label or "none"))
+            # Two small boxes, each over its button (Version Down | Version Up):
+            # they read like buttons without being clickable.
+            halves = info.split(factor=0.5)
+            _centered(halves.box(), version)
+            _centered(halves.box(), "Latest on disk: " + (st.latest_label or "none"))
         else:
-            _centered(info, version)
+            _centered(info.box(), version)
         if mode == "OFF":
             pass
         elif st is None:
