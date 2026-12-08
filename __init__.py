@@ -13,7 +13,7 @@ class OVS_Preferences(bpy.types.AddonPreferences):
     bl_idname = __package__
 
     use_node_tint: bpy.props.BoolProperty(
-        name="Tint File Output nodes",
+        name="Already on disk",
         description="Colour File Output nodes whose version already exists on disk",
         default=True,
         update=ui.on_tint_pref,
@@ -27,15 +27,33 @@ class OVS_Preferences(bpy.types.AddonPreferences):
         default=(0.45, 0.16, 0.16),
         update=ui.on_tint_pref,
     )
+    use_free_tint: bpy.props.BoolProperty(
+        name="Available",
+        description="Colour File Output nodes whose version has nothing on disk yet",
+        default=True,
+        update=ui.on_tint_pref,
+    )
+    free_color: bpy.props.FloatVectorProperty(
+        name="Available Color",
+        subtype="COLOR",
+        size=3,
+        min=0.0,
+        max=1.0,
+        default=(0.16, 0.36, 0.2),
+        update=ui.on_tint_pref,
+    )
 
     def draw(self, _context):
         layout = self.layout
         layout.use_property_split = True
         layout.use_property_decorate = False
-        layout.prop(self, "use_node_tint")
-        row = layout.row()
-        row.active = self.use_node_tint
-        row.prop(self, "tint_color")
+        col = layout.column(heading="Tint File Output Nodes")
+        for use, color in (("use_node_tint", "tint_color"), ("use_free_tint", "free_color")):
+            row = col.row(align=True)
+            row.prop(self, use)
+            sub = row.row()
+            sub.active = getattr(self, use)
+            sub.prop(self, color, text="")
 
 
 classes = (OVS_Preferences,) + ops.classes

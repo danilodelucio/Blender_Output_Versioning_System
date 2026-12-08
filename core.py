@@ -5,7 +5,6 @@
 
 import os
 import re
-import time
 
 import bpy
 
@@ -19,7 +18,9 @@ _TOKEN = re.compile(r"(?<![A-Za-z0-9])([vV])(\d+)")
 # "shot_v003" + "0001" -> "shot_v0030001.exr".
 _FRAME_DIGITS = 4
 
-_CACHE_SECONDS = 1.0
+# Statuses by path: filled the first time a path is drawn, emptied only by
+# events (version step, render done, path edited, file loaded, Refresh), so
+# nothing reads the disk in the background.
 _cache = {}
 
 
@@ -320,16 +321,14 @@ def scan(layout):
 
 
 def status(layout):
-    """scan() behind a short cache: panels redraw often."""
+    """scan() behind the cache: panels redraw often."""
     key = (tuple(layout.texts), _resolved_key(layout))
-    now = time.monotonic()
-    hit = _cache.get(key)
-    if hit and now - hit[0] < _CACHE_SECONDS:
-        return hit[1]
-    result = scan(layout)[0]
-    if len(_cache) > 256:
-        _cache.clear()
-    _cache[key] = (now, result)
+    result = _cache.get(key)
+    if result is None:
+        result = scan(layout)[0]
+        if len(_cache) > 256:
+            _cache.clear()
+        _cache[key] = result
     return result
 
 

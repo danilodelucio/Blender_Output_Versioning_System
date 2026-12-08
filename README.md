@@ -5,10 +5,11 @@
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-lightgrey)](LICENSE)
 
 ✅ **Version Down / Version Up** buttons for the **File Output node** (Node → Properties) and the **Output** path (Output Properties → Output);
-<br>✅ A red **"This version already exists on disk"** warning, and the **latest version on disk**;
+<br>✅ All in one box: the **current version**, the **latest version on disk** and a red **"This version already exists on disk"** warning;
 <br>✅ **Ctrl+click** to jump: Version Up → the next free version, Version Down → the latest version on disk;
 <br>✅ **Several File Output nodes at once**, each one from its own version (one on v005, another on v010...);
-<br>✅ File Output nodes whose version is already on disk turn **red** in the node editor (colour and on/off in the add-on preferences);
+<br>✅ File Output nodes turn **red** when their version is already on disk and **green** when it's available (colours and on/off in the add-on preferences);
+<br>✅ **No background polling**: the disk is checked only when something changes (a version step, a finished render, a path edit, the Refresh button).
 <br>✅ Free and open source, for personal **and commercial** work.
 
 # 🔢 Version patterns
@@ -25,7 +26,7 @@ A version is a `v` (or `V`) followed by digits, not glued to a letter or digit b
 - Tip: put a separator after the version (`shot_v003_`). Without one, Blender glues the frame number to it (`shot_v0030001.exr`); that still works for the usual 4-digit frames.
 
 # 💾 "Already exists on disk"
-Blender adds frame numbers, pass names and the extension to the path, so a version counts as **on disk** when its folder has a file whose name starts with the path's file name. Relative paths (`//`) need the .blend to be saved first.
+Blender adds frame numbers, pass names and the extension to the path, so a version counts as **on disk** when its folder has a file whose name starts with the path's file name. Relative paths (`//`) need the .blend to be saved first. Files written by something outside this Blender (a farm, a copy) show up after the box's **Refresh** button.
 
 # 🧩 Blender compatibility
 Blender **5.0+** (the File Output node's Directory / File Name fields and path templates are from 5.0).

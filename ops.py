@@ -26,6 +26,11 @@ def _description(direction):
     return "Version down (-1, down to v0).\nCtrl+click: jump to the latest version on disk"
 
 
+def _refresh():
+    from . import ui  # ui imports this module
+    ui.refresh()
+
+
 class _VersionStep:
     direction: bpy.props.EnumProperty(items=_DIRECTIONS, options={"SKIP_SAVE"})
     jump: bpy.props.BoolProperty(
@@ -75,6 +80,7 @@ class OVS_OT_version_nodes(_VersionStep, bpy.types.Operator):
             else:
                 changed.append("%s %s -> %s" % (node.name, old, new))
         if changed:
+            _refresh()
             self.report({"INFO"}, "; ".join(changed))
         if skipped:
             self.report({"WARNING"}, "Unchanged: " + "; ".join(skipped))
@@ -97,8 +103,20 @@ class OVS_OT_version_output(_VersionStep, bpy.types.Operator):
         if old is None:
             self.report({"WARNING"}, "Output path unchanged: " + new)
             return {"CANCELLED"}
+        _refresh()
         self.report({"INFO"}, "Output path %s -> %s" % (old, new))
         return {"FINISHED"}
 
 
-classes = (OVS_OT_version_nodes, OVS_OT_version_output)
+class OVS_OT_refresh(bpy.types.Operator):
+    """Check the disk again (e.g. after a farm render wrote new files)"""
+
+    bl_idname = "ovs.refresh"
+    bl_label = "Refresh Versions"
+
+    def execute(self, _context):
+        _refresh()
+        return {"FINISHED"}
+
+
+classes = (OVS_OT_version_nodes, OVS_OT_version_output, OVS_OT_refresh)
