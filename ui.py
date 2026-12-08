@@ -55,6 +55,7 @@ def _draw_box(layout, layout_data, operator, buttons_enabled=True):
     head.label(text="Output Versioning System", icon="OUTPUT")
     if mode != "OFF":
         head.operator("ovs.refresh", text="", icon="FILE_REFRESH", emboss=False)
+    head.operator("preferences.addon_show", text="", icon="PREFERENCES", emboss=False).module = __package__
 
     info = col.box().column(align=True)  # the version labels, one shade darker
     if not layout_data.tokens:
@@ -170,6 +171,9 @@ def refresh():
             _tint(node, tuple(p.free_color))
         else:
             _untint(node)
+    if p.check_mode != "OFF":
+        for scene in bpy.data.scenes:
+            core.status(core.output_layout(scene))  # the Output panel's path
     wm = bpy.context.window_manager
     for window in (wm.windows if wm else ()):
         for area in window.screen.areas:
