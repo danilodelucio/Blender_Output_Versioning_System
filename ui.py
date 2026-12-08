@@ -44,6 +44,13 @@ def _panel_status(layout_data):
     return st
 
 
+def _centered(parent, text, icon="NONE", alert=False):
+    row = parent.row()
+    row.alignment = "CENTER"
+    row.alert = alert
+    row.label(text=text, icon=icon)
+
+
 def _draw_box(layout, layout_data, operator, buttons_enabled=True):
     p = prefs()
     mode = p.check_mode if p else "AUTO"
@@ -59,26 +66,28 @@ def _draw_box(layout, layout_data, operator, buttons_enabled=True):
 
     info = col.box().column(align=True)  # the version labels, one shade darker
     if not layout_data.tokens:
-        info.label(text="No version (v001, _v1, .v01...) in the path", icon="INFO")
+        _centered(info, "No version (v001, _v1, .v01...) in the path", "INFO")
     else:
         token = layout_data.tokens[-1]
-        row = info.row()
-        row.label(text="Version: " + token[3] + token[4])
+        version = "Version: " + token[3] + token[4]
         if st is not None and st.state == "OK":
-            row.label(text="Latest on disk: " + (st.latest_label or "none"))
+            # Two centred halves, each over its button (Version Down | Version Up).
+            halves = info.split(factor=0.5, align=True)
+            _centered(halves, version)
+            _centered(halves, "Latest on disk: " + (st.latest_label or "none"))
+        else:
+            _centered(info, version)
         if mode == "OFF":
             pass
         elif st is None:
-            info.label(text="Not checked: press Refresh", icon="FILE_REFRESH")
+            _centered(info, "Not checked: press Refresh", "FILE_REFRESH")
         elif st.state == "UNRESOLVED":
-            info.label(text="Can't check the disk for this path", icon="INFO")
+            _centered(info, "Can't check the disk for this path", "INFO")
         elif st.exists:
-            row = info.row()
-            row.alert = True
-            row.label(text="This version already exists on disk", icon="ERROR")
+            _centered(info, "This version already exists on disk", "ERROR", alert=True)
         else:
             # Labels can't be green: the icon carries the colour.
-            info.label(text="Available: nothing on disk for this version", icon="STRIP_COLOR_04")
+            _centered(info, "Available: nothing on disk for this version", "STRIP_COLOR_04")
 
     col.separator()
     row = col.row(align=True)
