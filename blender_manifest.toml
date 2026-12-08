@@ -1,0 +1,35 @@
+schema_version = "1.0.0"
+
+id = "output_versioning_system"
+version = "0.1.0"
+name = "Output Versioning System"
+tagline = "Version up and down File Output nodes and the output path"
+maintainer = "Danilo de Lucio"
+type = "add-on"
+
+website = "https://github.com/danilodelucio/Blender_Output_Versioning_System"
+tags = ["Render", "Compositing", "Pipeline"]
+
+blender_version_min = "5.0.0"
+
+license = ["SPDX:GPL-3.0-or-later"]
+copyright = ["2026 Danilo de Lucio"]
+
+[permissions]
+files = "Check which output versions already exist on disk"
+
+# What `blender --command extension build` leaves out of the zip.
+[build]
+paths_exclude_pattern = [
+  "__pycache__/",
+  "/.git/",
+  "/.gitignore",
+  "/lab/",
+  "/dist/",
+  "/docs/",
+  "/tests/",
+  "/build.sh",
+  "*.md",
+  "*.blend1",
+  "*.zip",
+]

@@ -1,0 +1,104 @@
+# Output Versioning System - the Version Up / Version Down operators.
+# Author: Danilo de Lucio (danilodelucio.com)
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+import bpy
+
+from . import core
+
+FILE_OUTPUT = "CompositorNodeOutputFile"
+
+_DIRECTIONS = [
+    ("UP", "Up", "Next version"),
+    ("DOWN", "Down", "Previous version"),
+]
+
+
+def _mode(direction, jump):
+    if direction == "UP":
+        return "NEXT_FREE" if jump else "UP"
+    return "LATEST" if jump else "DOWN"
+
+
+def _description(direction):
+    if direction == "UP":
+        return "Version up (+1).\nCtrl+click: jump to the next free version (latest on disk + 1)"
+    return "Version down (-1, down to v0).\nCtrl+click: jump to the latest version on disk"
+
+
+class _VersionStep:
+    direction: bpy.props.EnumProperty(items=_DIRECTIONS, options={"SKIP_SAVE"})
+    jump: bpy.props.BoolProperty(
+        name="Jump",
+        description="Go to the disk's next free version (up) or latest version (down)",
+        options={"SKIP_SAVE"},
+    )
+
+    @classmethod
+    def description(cls, _context, properties):
+        return _description(properties.direction)
+
+    def invoke(self, context, event):
+        self.jump = event.ctrl
+        return self.execute(context)
+
+
+class OVS_OT_version_nodes(_VersionStep, bpy.types.Operator):
+    """Version the selected File Output nodes, each from its own version"""
+
+    bl_idname = "ovs.version_nodes"
+    bl_label = "Version File Output Nodes"
+    bl_options = {"REGISTER", "UNDO"}
+
+    @staticmethod
+    def _nodes(context):
+        tree = getattr(context.space_data, "edit_tree", None)
+        if tree is None:
+            return []
+        nodes = [n for n in tree.nodes if n.select and n.bl_idname == FILE_OUTPUT]
+        active = tree.nodes.active
+        if active is not None and active.bl_idname == FILE_OUTPUT and active not in nodes:
+            nodes.append(active)
+        return nodes
+
+    @classmethod
+    def poll(cls, context):
+        return bool(cls._nodes(context))
+
+    def execute(self, context):
+        mode = _mode(self.direction, self.jump)
+        changed, skipped = [], []
+        for node in self._nodes(context):
+            old, new = core.step(core.node_layout(node, context.scene), mode)
+            if old is None:
+                skipped.append("%s (%s)" % (node.name, new))
+            else:
+                changed.append("%s %s -> %s" % (node.name, old, new))
+        if changed:
+            self.report({"INFO"}, "; ".join(changed))
+        if skipped:
+            self.report({"WARNING"}, "Unchanged: " + "; ".join(skipped))
+        return {"FINISHED"} if changed else {"CANCELLED"}
+
+
+class OVS_OT_version_output(_VersionStep, bpy.types.Operator):
+    """Version the render output path"""
+
+    bl_idname = "ovs.version_output"
+    bl_label = "Version Output Path"
+    bl_options = {"REGISTER", "UNDO"}
+
+    @classmethod
+    def poll(cls, context):
+        return context.scene is not None
+
+    def execute(self, context):
+        old, new = core.step(core.output_layout(context.scene), _mode(self.direction, self.jump))
+        if old is None:
+            self.report({"WARNING"}, "Output path unchanged: " + new)
+            return {"CANCELLED"}
+        self.report({"INFO"}, "Output path %s -> %s" % (old, new))
+        return {"FINISHED"}
+
+
+classes = (OVS_OT_version_nodes, OVS_OT_version_output)
