@@ -8,7 +8,8 @@
 [![License: GPL-3.0](https://img.shields.io/github/license/danilodelucio/Blender_Output_Versioning_System?color=lightgrey)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/danilodelucio/Blender_Output_Versioning_System?color=yellow)](https://github.com/danilodelucio/Blender_Output_Versioning_System/stargazers)
 
-<!-- Cover image goes here -->
+<img width="100%" alt="OVS - Cover v2" src="https://github.com/user-attachments/assets/a6aea2eb-51d7-4509-a7d6-7e8fc0c7d3a8" />
+
 
 <br>✅ **Version Down / Version Up** buttons for the **File Output node** and the **Output** path;
 <br>✅ The **current version** next to the **latest version on disk**, and a red **"This version already exists on disk"** warning;
@@ -18,11 +19,6 @@
 <br>✅ **Render Image / Render Animation** buttons right where you version;
 <br>✅ **No background polling**, and you choose how (or whether) the disk is checked;
 <br>✅ Free and open source, for personal **and commercial** work.
-
-# 🎯 Why?
-Overwriting last night's render because you forgot to bump the version is a classic. Versioning by hand means editing the path, counting zeros, and checking the folder to see which version is next.
-
-**Output Versioning System** does that for you: one click to move to the next version, and a warning (and a red node) as soon as the path points to a version that's already on disk.
 
 # 📍 Where to find it
 
