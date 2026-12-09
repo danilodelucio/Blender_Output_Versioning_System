@@ -88,7 +88,7 @@ There are two ways to install **Output Versioning System**. Pick the one you lik
 <summary><b>🧩 Blender Extensions (inside Blender)</b></summary>
 <br>
 
-> _**Output Versioning System** is on its way to Blender Extensions. Until it's approved, it won't show up in **Get Extensions** yet, so use **Download Zip** for now. Thanks for your patience!_
+> _**Output Versioning System** has been submitted to Blender Extensions and is [waiting for review](https://extensions.blender.org/approval-queue/output-versioning-system/). Until it's approved, it won't show up in **Get Extensions** yet, so use **Download Zip** for now. Thanks for your patience!_
 
 Once it's approved, you'll be able to install it right inside Blender:
 
