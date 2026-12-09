@@ -25,6 +25,9 @@ Overwriting last night's render because you forgot to bump the version is a clas
 **Output Versioning System** does that for you: one click to move to the next version, and a warning (and a red node) as soon as the path points to a version that's already on disk.
 
 # 📍 Where to find it
+
+<img width="1083" height="661" alt="compositor-and-output" src="https://github.com/user-attachments/assets/cf0498e4-9b15-45ca-a2ed-c23ce8364c52" />
+
 - **File Output node:** select it and open _Node → Properties_ in the Compositor's sidebar (**N**). The panel is at the end, after the node's own settings.
 - **Output path:** _Output Properties → Output_, at the end of the panel.
 
@@ -56,10 +59,14 @@ A version is a `v` (or `V`) followed by digits, not glued to a letter or digit b
 # 💾 "Already exists on disk"
 Blender adds frame numbers, pass names and the extension to the path, so a version counts as **on disk** when its folder has a file whose name starts with the path's file name.
 
+<img width="404" height="154" alt="already-exists-warning" src="https://github.com/user-attachments/assets/489f5813-5c01-4456-bf84-ab23a905a2e2" />
+
 Relative paths (`//`) need the `.blend` to be saved first.
 
 # ⚙️ Disk checks
-In the add-on preferences (or the **⚙** button), choose how the disk is checked:
+In the add-on preferences (or the **⚙** button), choose how the disk is checked.
+
+<img width="100%" alt="preferences-panel" src="https://github.com/user-attachments/assets/3e1f4ca3-3d5a-4ae8-ac66-817a2d1e854d" />
 
 | Mode | When the disk is read |
 |---|---|
@@ -67,13 +74,8 @@ In the add-on preferences (or the **⚙** button), choose how the disk is checke
 | **On Request** | only when you click **Version Up / Down** or **⟳** |
 | **Off** | never: no warning, no latest version, no node colours. The buttons still step the version (Ctrl+click still looks at the disk, since that's what it's for) |
 
-Automatic checks, each one can be turned off:
-- **While the panel is on screen:** the path shown is read again at most every 2 seconds, only while its panel redraws. This catches files written by anything else, like **Viewport Render** or a **render farm**;
-- **After a render** finishes or is cancelled;
-- **After editing a path** (directory, file name or output path);
-- **After opening a file**.
-
-There is **no timer and nothing running in the background**: each automatic check is a Blender event that is only hooked up while its option is on. The node colours (and their shades) can be turned off in the same place.
+> [!NOTE]
+> _There is **no timer and nothing running in the background**: each automatic check is a Blender event that is only hooked up while its option is on. The node colours (and their shades) can be turned off in the same place._
 
 # 🖥️ Render farms & command line
 Nothing of the add-on runs in command line / farm renders: no checks, no colours. Your paths are plain text, so the farm renders exactly what the `.blend` says, with or without the add-on installed.
