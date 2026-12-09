@@ -5,7 +5,7 @@
 [![Release](https://img.shields.io/github/v/release/danilodelucio/Blender_Output_Versioning_System?label=release&color=blue)](https://github.com/danilodelucio/Blender_Output_Versioning_System/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/danilodelucio/Blender_Output_Versioning_System/total?color=brightgreen)](https://github.com/danilodelucio/Blender_Output_Versioning_System/releases)
 [![File Output | Output](https://img.shields.io/badge/File%20Output%20%7C%20Output-supported-5A5A5A)](#-where-to-find-it)
-[![License: GPL-3.0](https://img.shields.io/github/license/danilodelucio/Blender_Output_Versioning_System?color=lightgrey)](LICENSE)
+[![License: GPL-3.0](https://img.shields.io/github/license/danilodelucio/Blender_Output_Versioning_System?color=lightgrey&v=1)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/danilodelucio/Blender_Output_Versioning_System?color=yellow)](https://github.com/danilodelucio/Blender_Output_Versioning_System/stargazers)
 
 <img width="100%" alt="OVS - Cover v2" src="https://github.com/user-attachments/assets/a6aea2eb-51d7-4509-a7d6-7e8fc0c7d3a8" />
