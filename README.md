@@ -10,6 +10,8 @@
 
 <img width="100%" alt="OVS - Cover v2" src="https://github.com/user-attachments/assets/a6aea2eb-51d7-4509-a7d6-7e8fc0c7d3a8" />
 
+<img width="1339" height="665" alt="how-it-works" src="https://github.com/user-attachments/assets/888b0636-0142-49f6-9c03-ea8f790645cc" />
+
 
 <br>✅ **Version Down / Version Up** buttons for the **File Output node** and the **Output** path;
 <br>✅ The **current version** next to the **latest version on disk**, and a red **"This version already exists on disk"** warning;
