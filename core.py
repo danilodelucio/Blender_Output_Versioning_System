@@ -218,12 +218,21 @@ def _absolute(path):
     return path.replace("\\", "/")
 
 
+def _hash_run(text):
+    """Length of the first run of # (Blender's frame placeholder), 0 if none."""
+    start = text.find("#")
+    if start < 0:
+        return 0
+    return len(text[start:]) - len(text[start:].lstrip("#"))
+
+
 def path_exists(path, listing):
     """Blender appends frame numbers, item names and extensions to the path, so
     a version is "on disk" when its folder holds a file starting with the name
     (up to the first # frame placeholder)."""
     directory, _, name = path.rpartition("/")
-    prefix = name.split("#", 1)[0]
+    prefix, hashes = name.split("#", 1)[0], _hash_run(name)
+    frame_digits = hashes or _FRAME_DIGITS
     for f in _files(directory or "/", listing):
         if not f.startswith(prefix):
             continue
@@ -231,7 +240,7 @@ def path_exists(path, listing):
         if prefix[-1:].isdigit() and rest[:1].isdigit():
             # "shot_v1" + "0001.exr" is a frame of v1, "shot_v10..." is v10.
             run = len(rest) - len(rest.lstrip("0123456789"))
-            if run != _FRAME_DIGITS:
+            if run != frame_digits:
                 continue
         return True
     return False
@@ -296,6 +305,9 @@ def scan(layout):
     after_component = after if cut < 0 else after[:cut]
     if len(pieces) > 2 and cut < 0:
         after_component = after  # more tokens later in the same name: prefix only
+    # "#" is Blender's frame placeholder, not literal text: match up to it.
+    frame_digits = _hash_run(after_component) or _FRAME_DIGITS
+    after_component = after_component.split("#", 1)[0]
     pattern = re.compile(re.escape(before) + re.escape(layout.tokens[0][3]) + r"(\d+)" + re.escape(after_component))
     names = _files(parent, listing) if in_name else _subdirs(parent)
 
@@ -305,8 +317,8 @@ def scan(layout):
         if not m or (not in_name and m.end() != len(name) and cut >= 0):
             continue
         digits = m.group(1)
-        if in_name and not after_component and len(digits) > _FRAME_DIGITS:
-            digits = digits[:-_FRAME_DIGITS]  # the frame number ran into it
+        if in_name and not after_component and len(digits) > frame_digits:
+            digits = digits[:-frame_digits]  # the frame number ran into it
         raws.setdefault(int(digits), digits)
 
     pads = _pads(layout, raws.values())
