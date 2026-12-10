@@ -104,7 +104,7 @@ Once it's approved, you'll be able to install it right inside Blender:
 <summary><b>📦 Download Zip</b></summary>
 <br>
 
-- ⬇️ [**Download Output Versioning System**](https://github.com/danilodelucio/Blender_Output_Versioning_System/releases/download/v0.1.0/Blender_Output_Versioning_System-0.1.0.zip);
+- ⬇️ [**Download Output Versioning System**](https://github.com/danilodelucio/Blender_Output_Versioning_System/releases/download/v0.1.1/Blender_Output_Versioning_System-0.1.1.zip);
 - In Blender, go to _Edit → Preferences → Add-ons_;
 - Click the **⌄** menu at the top right and choose **Install from Disk...**;
 - Select the `.zip` you downloaded (no need to unzip it).
