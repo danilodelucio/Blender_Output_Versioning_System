@@ -13,7 +13,7 @@
 <img width="1339" height="665" alt="how-it-works" src="https://github.com/user-attachments/assets/888b0636-0142-49f6-9c03-ea8f790645cc" />
 
 
-<br>✅ **Version Down / Version Up** buttons for the **File Output node** and the **Output** path;
+<br>✅ **Version Up / Version Down** buttons for the **File Output node** and the **Output** path;
 <br>✅ The **current version** next to the **latest version on disk**, and a red **"This version already exists on disk"** warning;
 <br>✅ **Ctrl+click** to jump: to the next free version, or to the latest one on disk;
 <br>✅ **Several File Output nodes at once**, each one from its own version (one on v005, another on v010...);

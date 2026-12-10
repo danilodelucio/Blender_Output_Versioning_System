@@ -71,7 +71,7 @@ def _draw_box(layout, layout_data, operator, buttons_enabled=True):
         token = layout_data.tokens[-1]
         version = "Version: " + token[3] + token[4]
         if st is not None and st.state == "OK":
-            # Two small boxes, each over its button (Version Down | Version Up):
+            # Two small boxes, each over its button (Version Up | Version Down):
             # they read like buttons without being clickable.
             halves = info.split(factor=0.5)
             _centered(halves.box(), version)
@@ -93,8 +93,8 @@ def _draw_box(layout, layout_data, operator, buttons_enabled=True):
     col.separator()
     row = col.row(align=True)
     row.enabled = buttons_enabled
-    row.operator(operator, text="Version Down", icon="TRIA_DOWN").direction = "DOWN"
     row.operator(operator, text="Version Up", icon="TRIA_UP").direction = "UP"
+    row.operator(operator, text="Version Down", icon="TRIA_DOWN").direction = "DOWN"
     row = col.row(align=True)
     row.operator_context = "INVOKE_DEFAULT"  # same as Render > Render Image / Animation
     row.operator("render.render", text="Render Image", icon="RENDER_STILL").animation = False
