@@ -46,6 +46,11 @@ class OVS_Preferences(bpy.types.AddonPreferences):
                    update=ui.on_check_pref)
     on_load: _bool("After opening a file", "Check when a .blend is opened", update=ui.on_check_pref)
 
+    show_render_buttons: _bool(
+        "Render Image / Render Animation buttons",
+        "Show the Render Image and Render Animation buttons under Version Up / Down",
+    )
+
     use_node_tint: _bool("Already on disk", "Colour File Output nodes whose version already exists on disk",
                          update=ui.on_tint_pref)
     tint_color: _color("Already on Disk Color", (0.45, 0.16, 0.16))
@@ -69,6 +74,10 @@ class OVS_Preferences(bpy.types.AddonPreferences):
         note.active = False
         note.label(text="Clicking Version Up / Down or Refresh always checks (unless Off).")
         note.label(text="Nothing runs in the background or on the farm (command line renders).")
+
+        box = layout.box()
+        box.label(text="Panel", icon="WINDOW")
+        box.prop(self, "show_render_buttons")
 
         box = layout.box()
         box.label(text="File Output Node Colours", icon="COLOR")

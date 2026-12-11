@@ -73,7 +73,7 @@ In the add-on preferences (or the **⚙** button), choose how the disk is checke
 | **Off** | never: no warning, no latest version, no node colours. The buttons still step the version (Ctrl+click still looks at the disk, since that's what it's for) |
 
 > [!NOTE]
-> _There is **no timer and nothing running in the background**: each automatic check is a Blender event that is only hooked up while its option is on. The node colours (and their shades) can be turned off in the same place._
+> _There is **no timer and nothing running in the background**: each automatic check is a Blender event that is only hooked up while its option is on. The node colours (and their shades) and the **Render Image / Render Animation** buttons can be turned off in the same place._
 
 # 🖥️ Render farms & command line
 Nothing of the add-on runs in command line / farm renders: no checks, no colours. Your paths are plain text, so the farm renders exactly what the `.blend` says, with or without the add-on installed.

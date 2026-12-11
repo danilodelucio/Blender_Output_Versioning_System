@@ -95,6 +95,8 @@ def _draw_box(layout, layout_data, operator, buttons_enabled=True):
     row.enabled = buttons_enabled
     row.operator(operator, text="Version Up", icon="TRIA_UP").direction = "UP"
     row.operator(operator, text="Version Down", icon="TRIA_DOWN").direction = "DOWN"
+    if p is not None and not p.show_render_buttons:
+        return
     row = col.row(align=True)
     row.operator_context = "INVOKE_DEFAULT"  # same as Render > Render Image / Animation
     row.operator("render.render", text="Render Image", icon="RENDER_STILL").animation = False
