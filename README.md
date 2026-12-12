@@ -31,8 +31,6 @@
 - **File Output node:** select it and open _Node → Properties_ in the Compositor's sidebar (**N**). The panel is at the end, after the node's own settings.
 - **Output path:** _Output Properties → Output_, at the end of the panel.
 
-<!-- Panel screenshot goes here -->
-
 | Button | Click | Ctrl+click |
 |---|---|---|
 | **Version Up** | next version (+1) | the next **free** version (latest on disk + 1) |
@@ -89,6 +87,8 @@ There are two ways to install **Output Versioning System**. Pick the one you lik
 <details>
 <summary><b>🧩 Blender Extensions (inside Blender)</b></summary>
 <br>
+
+<img width="100%" alt="installing" src="https://github.com/user-attachments/assets/30f56a86-acae-422e-bdd3-9f48fe3cb06d" />
 
 **Output Versioning System** is on the official [Blender Extensions](https://extensions.blender.org/add-ons/output-versioning-system/) platform, so you can install it right inside Blender:
 
