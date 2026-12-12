@@ -10,8 +10,7 @@
 
 <img width="100%" alt="OVS - Cover v2" src="https://github.com/user-attachments/assets/a6aea2eb-51d7-4509-a7d6-7e8fc0c7d3a8" />
 
-<img width="1339" height="665" alt="how-it-works" src="https://github.com/user-attachments/assets/888b0636-0142-49f6-9c03-ea8f790645cc" />
-
+<img width="100%" alt="node-colors" src="https://github.com/user-attachments/assets/e0e36a68-4709-4dd0-82d8-0545ddab046d" />
 
 <br>✅ **Version Up / Version Down** buttons for the **File Output node** and the **Output** path;
 <br>✅ The **current version** next to the **latest version on disk**, and a red **"This version already exists on disk"** warning;
@@ -24,7 +23,7 @@
 
 # 📍 Where to find it
 
-<img width="1083" height="661" alt="compositor-and-output" src="https://github.com/user-attachments/assets/cf0498e4-9b15-45ca-a2ed-c23ce8364c52" />
+<img width="100%" alt="compositor-vs-output" src="https://github.com/user-attachments/assets/2e88a488-a422-4585-8887-bf4f06e05da8" />
 
 - **File Output node:** select it and open _Node → Properties_ in the Compositor's sidebar (**N**). The panel is at the end, after the node's own settings.
 - **Output path:** _Output Properties → Output_, at the end of the panel.
@@ -57,14 +56,14 @@ A version is a `v` (or `V`) followed by digits, not glued to a letter or digit b
 # 💾 "Already exists on disk"
 Blender adds frame numbers, pass names and the extension to the path, so a version counts as **on disk** when its folder has a file whose name starts with the path's file name.
 
-<img width="404" height="154" alt="already-exists-warning" src="https://github.com/user-attachments/assets/489f5813-5c01-4456-bf84-ab23a905a2e2" />
+<img width="398" height="152" alt="already-on-disk" src="https://github.com/user-attachments/assets/7490a284-6c42-42e7-9c4b-25a4e9ca317c" />
 
 Relative paths (`//`) need the `.blend` to be saved first.
 
 # ⚙️ Disk checks
 In the add-on preferences (or the **⚙** button), choose how the disk is checked.
 
-<img width="100%" alt="preferences-panel" src="https://github.com/user-attachments/assets/3e1f4ca3-3d5a-4ae8-ac66-817a2d1e854d" />
+<img width="100%" alt="preferences" src="https://github.com/user-attachments/assets/8f7710dc-172d-4c97-920d-4c663f82a14f" />
 
 | Mode | When the disk is read |
 |---|---|
