@@ -10,6 +10,9 @@
 
 <img width="100%" alt="OVS - Cover v2" src="https://github.com/user-attachments/assets/a6aea2eb-51d7-4509-a7d6-7e8fc0c7d3a8" />
 
+<img width="100%" alt="how-it-works" src="https://github.com/user-attachments/assets/db617bc0-c187-4ce5-b317-b89282778209" />
+
+
 <img width="100%" alt="node-colors" src="https://github.com/user-attachments/assets/e0e36a68-4709-4dd0-82d8-0545ddab046d" />
 
 <br>✅ **Version Up / Version Down** buttons for the **File Output node** and the **Output** path;
