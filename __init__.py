@@ -48,7 +48,7 @@ class OVS_Preferences(bpy.types.AddonPreferences):
 
     show_open_folder: _bool(
         "Open in File Explorer button",
-        "Show the Open in File Explorer button under Version Up / Down",
+        "Show the Open in File Explorer button at the bottom of the box",
     )
     show_render_buttons: _bool(
         "Render Image / Render Animation buttons",
@@ -82,8 +82,8 @@ class OVS_Preferences(bpy.types.AddonPreferences):
         box = layout.box()
         box.label(text="Panel", icon="WINDOW")
         col = box.column(align=True)
-        col.prop(self, "show_open_folder")
         col.prop(self, "show_render_buttons")
+        col.prop(self, "show_open_folder")
 
         box = layout.box()
         box.label(text="File Output Node Colours", icon="COLOR")

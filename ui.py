@@ -95,14 +95,13 @@ def _draw_box(layout, layout_data, operator, target, buttons_enabled=True):
     row.enabled = buttons_enabled
     row.operator(operator, text="Version Up", icon="TRIA_UP").direction = "UP"
     row.operator(operator, text="Version Down", icon="TRIA_DOWN").direction = "DOWN"
+    if p is None or p.show_render_buttons:
+        row = col.row(align=True)
+        row.operator_context = "INVOKE_DEFAULT"  # same as Render > Render Image / Animation
+        row.operator("render.render", text="Render Image", icon="RENDER_STILL").animation = False
+        row.operator("render.render", text="Render Animation", icon="RENDER_ANIMATION").animation = True
     if p is None or p.show_open_folder:
         col.operator("ovs.open_folder", text="Open in File Explorer", icon="FILEBROWSER").target = target
-    if p is not None and not p.show_render_buttons:
-        return
-    row = col.row(align=True)
-    row.operator_context = "INVOKE_DEFAULT"  # same as Render > Render Image / Animation
-    row.operator("render.render", text="Render Image", icon="RENDER_STILL").animation = False
-    row.operator("render.render", text="Render Animation", icon="RENDER_ANIMATION").animation = True
 
 
 def draw_node(self, context):
