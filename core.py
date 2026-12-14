@@ -358,6 +358,31 @@ def status(layout, max_age=None):
     return result
 
 
+def output_folder(layout):
+    """The folder the current path writes into, and the nearest folder of it
+    that exists (a new version's folder may not be there yet).
+    Returns (folder, existing), or (None, reason) when it can't be resolved."""
+    pieces = _resolved_pieces(layout)
+    if pieces is None:
+        return None, "the path has a template that can't be resolved"
+    path = _build(pieces, layout, [t[4] for t in layout.tokens])
+    if not path.strip():
+        return None, "the path is empty"
+    absolute = _absolute(path + "x")  # keep a trailing "/" through abspath
+    if absolute is None:
+        return None, "the path is relative and the .blend isn't saved yet"
+    folder = absolute[:-1].rpartition("/")[0] or "/"
+    if not os.path.isabs(folder):
+        return None, "the path isn't absolute or relative to the .blend (//)"
+    existing = folder
+    while not os.path.isdir(existing):
+        parent = existing.rpartition("/")[0] or "/"
+        if parent == existing:
+            return None, "no folder of the path exists"
+        existing = parent
+    return folder, existing
+
+
 def _resolved_key(layout):
     scene = layout.scene
     return (bpy.data.filepath, scene.name, scene.camera.name if scene.camera else "",

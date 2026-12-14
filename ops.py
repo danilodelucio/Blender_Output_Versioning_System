@@ -125,4 +125,41 @@ class OVS_OT_refresh(bpy.types.Operator):
         return {"FINISHED"}
 
 
-classes = (OVS_OT_version_nodes, OVS_OT_version_output, OVS_OT_refresh)
+class OVS_OT_open_folder(bpy.types.Operator):
+    """Open the folder of this output path in the system's file explorer.
+    If the version's folder doesn't exist yet, its nearest existing parent opens"""
+
+    bl_idname = "ovs.open_folder"
+    bl_label = "Open in File Explorer"
+
+    target: bpy.props.EnumProperty(
+        items=[("NODE", "Node", "The active File Output node"), ("OUTPUT", "Output", "The render output path")],
+        options={"SKIP_SAVE"},
+    )
+
+    @staticmethod
+    def _layout(context, target):
+        if target == "OUTPUT":
+            return core.output_layout(context.scene) if context.scene else None
+        tree = getattr(context.space_data, "edit_tree", None)
+        node = tree.nodes.active if tree is not None else None
+        if node is None or node.bl_idname != FILE_OUTPUT:
+            return None
+        return core.node_layout(node, context.scene)
+
+    def execute(self, context):
+        layout = self._layout(context, self.target)
+        if layout is None:
+            self.report({"WARNING"}, "No output path to open")
+            return {"CANCELLED"}
+        folder, existing = core.output_folder(layout)
+        if folder is None:
+            self.report({"WARNING"}, "Can't open the folder: " + existing)
+            return {"CANCELLED"}
+        bpy.ops.wm.path_open(filepath=existing)
+        if existing != folder:
+            self.report({"INFO"}, "Not created yet: %s (opened %s)" % (folder, existing))
+        return {"FINISHED"}
+
+
+classes = (OVS_OT_version_nodes, OVS_OT_version_output, OVS_OT_refresh, OVS_OT_open_folder)

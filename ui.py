@@ -51,7 +51,7 @@ def _centered(parent, text, icon="NONE", alert=False):
     row.label(text=text, icon=icon)
 
 
-def _draw_box(layout, layout_data, operator, buttons_enabled=True):
+def _draw_box(layout, layout_data, operator, target, buttons_enabled=True):
     p = prefs()
     mode = p.check_mode if p else "AUTO"
     st = _panel_status(layout_data)
@@ -95,6 +95,8 @@ def _draw_box(layout, layout_data, operator, buttons_enabled=True):
     row.enabled = buttons_enabled
     row.operator(operator, text="Version Up", icon="TRIA_UP").direction = "UP"
     row.operator(operator, text="Version Down", icon="TRIA_DOWN").direction = "DOWN"
+    if p is None or p.show_open_folder:
+        col.operator("ovs.open_folder", text="Open in File Explorer", icon="FILEBROWSER").target = target
     if p is not None and not p.show_render_buttons:
         return
     row = col.row(align=True)
@@ -108,12 +110,12 @@ def draw_node(self, context):
     if node is None or node.bl_idname != FILE_OUTPUT:
         return
     # Enabled even without a version here: other selected nodes may have one.
-    _draw_box(self.layout, core.node_layout(node, context.scene), "ovs.version_nodes")
+    _draw_box(self.layout, core.node_layout(node, context.scene), "ovs.version_nodes", "NODE")
 
 
 def draw_output(self, context):
     layout_data = core.output_layout(context.scene)
-    _draw_box(self.layout, layout_data, "ovs.version_output", bool(layout_data.tokens))
+    _draw_box(self.layout, layout_data, "ovs.version_output", "OUTPUT", bool(layout_data.tokens))
 
 
 _PANELS = (

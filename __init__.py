@@ -46,6 +46,10 @@ class OVS_Preferences(bpy.types.AddonPreferences):
                    update=ui.on_check_pref)
     on_load: _bool("After opening a file", "Check when a .blend is opened", update=ui.on_check_pref)
 
+    show_open_folder: _bool(
+        "Open in File Explorer button",
+        "Show the Open in File Explorer button under Version Up / Down",
+    )
     show_render_buttons: _bool(
         "Render Image / Render Animation buttons",
         "Show the Render Image and Render Animation buttons under Version Up / Down",
@@ -77,7 +81,9 @@ class OVS_Preferences(bpy.types.AddonPreferences):
 
         box = layout.box()
         box.label(text="Panel", icon="WINDOW")
-        box.prop(self, "show_render_buttons")
+        col = box.column(align=True)
+        col.prop(self, "show_open_folder")
+        col.prop(self, "show_render_buttons")
 
         box = layout.box()
         box.label(text="File Output Node Colours", icon="COLOR")

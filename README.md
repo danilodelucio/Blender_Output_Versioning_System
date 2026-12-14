@@ -20,6 +20,7 @@
 <br>✅ **Ctrl+click** to jump: to the next free version, or to the latest one on disk;
 <br>✅ **Several File Output nodes at once**, each one from its own version (one on v005, another on v010...);
 <br>✅ File Output nodes turn **red** when their version is already on disk and **green** when it's free;
+<br>✅ **Open in File Explorer**: the output folder in one click (or its nearest existing parent, if the version's folder isn't there yet);
 <br>✅ **Render Image / Render Animation** buttons right where you version;
 <br>✅ **No background polling**, and you choose how (or whether) the disk is checked;
 <br>✅ Free and open source, for personal **and commercial** work.
@@ -73,7 +74,7 @@ In the add-on preferences (or the **⚙** button), choose how the disk is checke
 | **Off** | never: no warning, no latest version, no node colours. The buttons still step the version (Ctrl+click still looks at the disk, since that's what it's for) |
 
 > [!NOTE]
-> _There is **no timer and nothing running in the background**: each automatic check is a Blender event that is only hooked up while its option is on. The node colours (and their shades) and the **Render Image / Render Animation** buttons can be turned off in the same place._
+> _There is **no timer and nothing running in the background**: each automatic check is a Blender event that is only hooked up while its option is on. The node colours (and their shades), the **Open in File Explorer** button and the **Render Image / Render Animation** buttons can be turned off in the same place._
 
 # 🖥️ Render farms & command line
 Nothing of the add-on runs in command line / farm renders: no checks, no colours. Your paths are plain text, so the farm renders exactly what the `.blend` says, with or without the add-on installed.
