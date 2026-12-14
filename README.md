@@ -105,7 +105,7 @@ There are two ways to install **Output Versioning System**. Pick the one you lik
 <summary><b>📦 Download Zip</b></summary>
 <br>
 
-- ⬇️ [**Download Output Versioning System**](https://github.com/danilodelucio/Blender_Output_Versioning_System/releases/download/v0.1.2/Blender_Output_Versioning_System-0.1.2.zip);
+- ⬇️ [**Download Output Versioning System**](https://github.com/danilodelucio/Blender_Output_Versioning_System/releases/download/v0.1.3/Blender_Output_Versioning_System-0.1.3.zip);
 - In Blender, go to _Edit → Preferences → Add-ons_;
 - Click the **⌄** menu at the top right and choose **Install from Disk...**;
 - Select the `.zip` you downloaded (no need to unzip it).
